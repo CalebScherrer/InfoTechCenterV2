@@ -1,6 +1,5 @@
 
 import tkinter as tk
-from tkinter import ttk
 
 # ==========================================
 # VOLT DRIVE - MUSIC BRANCH
@@ -28,7 +27,6 @@ stations = [
 
 current_station = 0
 playing = True
-volume = 50
 
 # ==========================================
 # WINDOW
@@ -36,29 +34,30 @@ volume = 50
 
 root = tk.Tk()
 root.title("VOLT Drive - Music")
-root.geometry("950x650")
-root.minsize(650, 500)
 root.configure(bg=BG)
 
+root.resizable(True, True)
+root.minsize(700, 550)
+
+# Start at a size that fits the entire interface
+root.geometry("950x680")
 # ==========================================
-# FULLSCREEN
+# MAIN CONTAINER
 # ==========================================
 
-def toggle_fullscreen(event=None):
-    root.attributes(
-        "-fullscreen",
-        not root.attributes("-fullscreen")
-    )
+container = tk.Frame(root, bg=BG)
+container.pack(fill="both", expand=True, padx=25, pady=12)
 
-root.bind("<F11>", toggle_fullscreen)
-root.bind("<Escape>", lambda e: root.attributes("-fullscreen", False))
+# Allow resizing
+container.grid_rowconfigure(1, weight=1)
+container.grid_columnconfigure(0, weight=1)
 
 # ==========================================
 # HEADER
 # ==========================================
 
-header = tk.Frame(root, bg=BG)
-header.pack(fill="x", padx=35, pady=20)
+header = tk.Frame(container, bg=BG)
+header.grid(row=0, column=0, sticky="ew", pady=(0, 10))
 
 tk.Label(
     header,
@@ -80,25 +79,28 @@ tk.Label(
 # MAIN RADIO PANEL
 # ==========================================
 
-main = tk.Frame(root, bg=PANEL)
-main.pack(fill="both", expand=True, padx=35, pady=10)
+main = tk.Frame(container, bg=PANEL)
+main.grid(row=1, column=0, sticky="nsew")
 
-tk.Label(
-    main,
-    text="NOW TUNED TO",
-    font=("Arial", 12, "bold"),
-    fg=GRAY,
-    bg=PANEL
-).pack(pady=(30, 10))
+# Center content vertically
+main.grid_columnconfigure(0, weight=1)
 
 # ==========================================
 # STATION DISPLAY
 # ==========================================
 
+tk.Label(
+    main,
+    text="NOW TUNED TO",
+    font=("Arial", 11, "bold"),
+    fg=GRAY,
+    bg=PANEL
+).pack(pady=(15, 3))
+
 frequency_label = tk.Label(
     main,
     text="88.5",
-    font=("Arial", 64, "bold"),
+    font=("Arial", 55, "bold"),
     fg=CYAN,
     bg=PANEL
 )
@@ -107,7 +109,7 @@ frequency_label.pack()
 tk.Label(
     main,
     text="FM",
-    font=("Arial", 15, "bold"),
+    font=("Arial", 13, "bold"),
     fg=BLUE,
     bg=PANEL
 ).pack()
@@ -115,16 +117,16 @@ tk.Label(
 station_label = tk.Label(
     main,
     text="VOLT FM",
-    font=("Arial", 22, "bold"),
+    font=("Arial", 20, "bold"),
     fg=WHITE,
     bg=PANEL
 )
-station_label.pack(pady=(15, 5))
+station_label.pack(pady=(7, 2))
 
 genre_label = tk.Label(
     main,
     text="Electronic",
-    font=("Arial", 12),
+    font=("Arial", 11),
     fg=GRAY,
     bg=PANEL
 )
@@ -137,18 +139,54 @@ genre_label.pack()
 status_label = tk.Label(
     main,
     text="▶  RADIO PLAYING",
-    font=("Arial", 11, "bold"),
+    font=("Arial", 10, "bold"),
     fg=CYAN,
     bg=PANEL
 )
-status_label.pack(pady=25)
+status_label.pack(pady=12)
 
 # ==========================================
-# STATION CONTROLS
+# RADIO CONTROLS
 # ==========================================
 
 controls = tk.Frame(main, bg=PANEL)
-controls.pack(pady=10)
+controls.pack(pady=5)
+
+def button_style(parent, text, command, width=7):
+    return tk.Button(
+        parent,
+        text=text,
+        command=command,
+        font=("Arial", 14, "bold"),
+        fg=WHITE,
+        bg="#183044",
+        activebackground=CYAN,
+        activeforeground=BG,
+        relief="flat",
+        width=width,
+        cursor="hand2",
+        pady=7
+    )
+
+def update_station():
+    station = stations[current_station]
+
+    frequency_label.config(text=station["frequency"])
+    station_label.config(text=station["name"])
+    genre_label.config(text=station["genre"])
+
+    if playing:
+        status_label.config(
+            text="▶  RADIO PLAYING",
+            fg=CYAN
+        )
+        play_button.config(text="Ⅱ")
+    else:
+        status_label.config(
+            text="Ⅱ  RADIO PAUSED",
+            fg=GRAY
+        )
+        play_button.config(text="▶")
 
 def change_station(direction):
     global current_station
@@ -159,59 +197,18 @@ def change_station(direction):
 
     update_station()
 
-def update_station():
-    station = stations[current_station]
+def toggle_play():
+    global playing
 
-    frequency_label.config(
-        text=station["frequency"]
-    )
-
-    station_label.config(
-        text=station["name"]
-    )
-
-    genre_label.config(
-        text=station["genre"]
-    )
-
-    if playing:
-        status_label.config(
-            text="▶  RADIO PLAYING",
-            fg=CYAN
-        )
-    else:
-        status_label.config(
-            text="Ⅱ  RADIO PAUSED",
-            fg=GRAY
-        )
-
-def button_style(parent, text, command, width=8):
-    return tk.Button(
-        parent,
-        text=text,
-        command=command,
-        font=("Arial", 15, "bold"),
-        fg=WHITE,
-        bg="#183044",
-        activebackground=CYAN,
-        activeforeground=BG,
-        relief="flat",
-        width=width,
-        cursor="hand2",
-        pady=10
-    )
+    playing = not playing
+    update_station()
 
 button_style(
     controls,
     "⏮",
     lambda: change_station(-1),
     5
-).pack(side="left", padx=10)
-
-def toggle_play():
-    global playing
-    playing = not playing
-    update_station()
+).pack(side="left", padx=8)
 
 play_button = button_style(
     controls,
@@ -219,21 +216,21 @@ play_button = button_style(
     toggle_play,
     5
 )
-play_button.pack(side="left", padx=10)
+play_button.pack(side="left", padx=8)
 
 button_style(
     controls,
     "⏭",
     lambda: change_station(1),
     5
-).pack(side="left", padx=10)
+).pack(side="left", padx=8)
 
 # ==========================================
-# VOLUME CONTROL
+# VOLUME
 # ==========================================
 
 volume_frame = tk.Frame(main, bg=PANEL)
-volume_frame.pack(pady=30)
+volume_frame.pack(pady=10)
 
 tk.Label(
     volume_frame,
@@ -256,14 +253,14 @@ volume_slider = tk.Scale(
     troughcolor="#263C50",
     highlightthickness=0,
     activebackground=CYAN,
-    length=300,
-    font=("Arial", 10),
+    length=280,
+    font=("Arial", 9),
     showvalue=True
 )
-volume_slider.pack(pady=8)
+volume_slider.pack()
 
 # ==========================================
-# STATION LIST
+# STATION SELECTION
 # ==========================================
 
 tk.Label(
@@ -272,10 +269,10 @@ tk.Label(
     font=("Arial", 11, "bold"),
     fg=GRAY,
     bg=PANEL
-).pack(pady=(5, 10))
+).pack(pady=(10, 7))
 
 station_list = tk.Frame(main, bg=PANEL)
-station_list.pack(pady=(0, 20))
+station_list.pack(pady=(0, 12))
 
 for i, station in enumerate(stations):
 
@@ -283,6 +280,9 @@ for i, station in enumerate(stations):
         global current_station
         current_station = index
         update_station()
+
+    row = i // 3
+    col = i % 3
 
     tk.Button(
         station_list,
@@ -295,24 +295,52 @@ for i, station in enumerate(stations):
         activeforeground=BG,
         relief="flat",
         cursor="hand2",
-        padx=10,
+        padx=12,
         pady=7
-    ).pack(side="left", padx=4)
+    ).grid(
+        row=row,
+        column=col,
+        padx=4,
+        pady=4,
+        sticky="ew"
+    )
 
 # ==========================================
 # FOOTER
 # ==========================================
 
+footer = tk.Frame(container, bg=BG)
+footer.grid(row=2, column=0, sticky="ew", pady=(8, 0))
+
 tk.Label(
-    root,
+    footer,
     text="VOLT DRIVE  •  ENTERTAINMENT SYSTEM",
     font=("Arial", 9),
     fg=GRAY,
     bg=BG
-).pack(pady=12)
+).pack()
 
 # ==========================================
 # START
 # ==========================================
+
+# Automatically adjust window to fit all widgets
+root.update_idletasks()
+
+window_width = root.winfo_reqwidth()
+window_height = root.winfo_reqheight()
+
+screen_width = root.winfo_screenwidth()
+screen_height = root.winfo_screenheight()
+
+window_width = min(window_width, screen_width - 80)
+window_height = min(window_height, screen_height - 100)
+
+x = (screen_width - window_width) // 2
+y = (screen_height - window_height) // 2
+
+root.geometry(
+    f"{window_width}x{window_height}+{x}+{y}"
+)
 
 root.mainloop()
