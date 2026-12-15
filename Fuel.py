@@ -1,5 +1,4 @@
 
-
 import tkinter as tk
 
 # ==========================================
@@ -17,235 +16,201 @@ GREY = "#718397"
 DARK = "#243747"
 RED = "#FF4545"
 
-fuel = 75
+class FuelSystem:
 
-# ==========================================
-# WINDOW
-# ==========================================
+    def __init__(self, parent):
 
-root = tk.Tk()
-root.title("Vehicle Fuel System")
-root.geometry("600x540")
-root.configure(bg=BG)
-root.resizable(False, False)
+        self.fuel = 75
 
-# ==========================================
-# HEADER
-# ==========================================
+        # Main frame
+        self.frame = tk.Frame(parent, bg=BG)
 
-tk.Label(
-    root,
-    text="VEHICLE STATUS",
-    font=("Segoe UI", 11, "bold"),
-    fg=CYAN,
-    bg=BG
-).pack(pady=(20, 5))
+        # Header
+        tk.Label(
+            self.frame,
+            text="VEHICLE STATUS",
+            font=("Segoe UI", 11, "bold"),
+            fg=CYAN,
+            bg=BG
+        ).pack(pady=(15, 5))
 
-tk.Label(
-    root,
-    text="FUEL LEVEL",
-    font=("Segoe UI", 23, "bold"),
-    fg=WHITE,
-    bg=BG
-).pack()
+        tk.Label(
+            self.frame,
+            text="FUEL LEVEL",
+            font=("Segoe UI", 23, "bold"),
+            fg=WHITE,
+            bg=BG
+        ).pack()
 
-# ==========================================
-# GAUGE CANVAS
-# ==========================================
+        # Gauge
+        self.canvas = tk.Canvas(
+            self.frame,
+            width=500,
+            height=245,
+            bg=BG,
+            highlightthickness=0
+        )
+        self.canvas.pack(pady=5)
 
-canvas = tk.Canvas(
-    root,
-    width=500,
-    height=245,
-    bg=BG,
-    highlightthickness=0
-)
-canvas.pack(pady=5)
+        # Information panel
+        info = tk.Frame(self.frame, bg=PANEL)
+        info.pack(fill="x", padx=20, pady=10)
 
+        self.miles_label = tk.Label(
+            info,
+            text="315",
+            font=("Segoe UI", 32, "bold"),
+            fg=CYAN,
+            bg=PANEL
+        )
+        self.miles_label.grid(
+            row=0, column=0, pady=(15, 0), padx=20
+        )
 
-def draw_gauge(value):
+        tk.Label(
+            info,
+            text="MILES TO EMPTY",
+            font=("Segoe UI", 9, "bold"),
+            fg=GREY,
+            bg=PANEL
+        ).grid(row=1, column=0, pady=(0, 15))
 
-    canvas.delete("all")
+        self.gallons_label = tk.Label(
+            info,
+            text="11.25 GAL",
+            font=("Segoe UI", 20, "bold"),
+            fg=WHITE,
+            bg=PANEL
+        )
+        self.gallons_label.grid(
+            row=0, column=1, pady=(15, 0), padx=15
+        )
 
-    # Gauge dimensions
-    x1, y1 = 90, 15
-    x2, y2 = 410, 335
+        tk.Label(
+            info,
+            text="FUEL IN TANK",
+            font=("Segoe UI", 9, "bold"),
+            fg=GREY,
+            bg=PANEL
+        ).grid(row=1, column=1, pady=(0, 15))
 
-    value = max(0, min(100, value))
+        # Fuel adjustment
+        tk.Label(
+            self.frame,
+            text="FUEL LEVEL ADJUSTMENT",
+            font=("Segoe UI", 9, "bold"),
+            fg=GREY,
+            bg=BG
+        ).pack(pady=(10, 0))
 
-    # Background upward semicircle
-    canvas.create_arc(
-        x1, y1, x2, y2,
-        start=0,
-        extent=180,
-        style=tk.ARC,
-        outline=DARK,
-        width=24
-    )
+        self.slider = tk.Scale(
+            self.frame,
+            from_=0,
+            to=100,
+            orient="horizontal",
+            command=self.update_fuel,
+            bg=BG,
+            fg=WHITE,
+            troughcolor=DARK,
+            activebackground=CYAN,
+            highlightthickness=0,
+            showvalue=False,
+            length=420
+        )
+        self.slider.set(self.fuel)
+        self.slider.pack(pady=5)
 
-    # Teal fuel fill - left to right
-    if value > 0:
-        canvas.create_arc(
+        # Footer
+        tk.Label(
+            self.frame,
+            text="FUEL SYSTEM | ONLINE",
+            font=("Segoe UI", 8, "bold"),
+            fg=CYAN,
+            bg=BG
+        ).pack(pady=10)
+
+        self.update_fuel(self.fuel)
+
+    # ======================================
+    # DRAW FUEL GAUGE
+    # ======================================
+
+    def draw_gauge(self, value):
+
+        self.canvas.delete("all")
+
+        x1, y1 = 90, 15
+        x2, y2 = 410, 335
+
+        value = max(0, min(100, value))
+
+        # Background semicircle
+        self.canvas.create_arc(
             x1, y1, x2, y2,
-            start=180,
-            extent=-180 * (value / 100),
+            start=0,
+            extent=180,
             style=tk.ARC,
-            outline=CYAN,
+            outline=DARK,
             width=24
         )
 
-    # Center percentage
-    canvas.create_text(
-        250, 145,
-        text=f"{int(value)}%",
-        font=("Segoe UI", 46, "bold"),
-        fill=WHITE
-    )
+        # Fuel fill
+        if value > 0:
+            self.canvas.create_arc(
+                x1, y1, x2, y2,
+                start=180,
+                extent=-180 * (value / 100),
+                style=tk.ARC,
+                outline=CYAN,
+                width=24
+            )
 
-    # Subtitle
-    canvas.create_text(
-        250, 185,
-        text="FUEL REMAINING",
-        font=("Segoe UI", 10, "bold"),
-        fill=GREY
-    )
+        # Percentage
+        self.canvas.create_text(
+            250, 145,
+            text=f"{int(value)}%",
+            font=("Segoe UI", 46, "bold"),
+            fill=WHITE
+        )
 
-    # Empty and full labels
-    canvas.create_text(
-        85, 205,
-        text="E",
-        font=("Segoe UI", 16, "bold"),
-        fill=GREY
-    )
+        self.canvas.create_text(
+            250, 185,
+            text="FUEL REMAINING",
+            font=("Segoe UI", 10, "bold"),
+            fill=GREY
+        )
 
-    canvas.create_text(
-        415, 205,
-        text="F",
-        font=("Segoe UI", 16, "bold"),
-        fill=GREY
-    )
+        self.canvas.create_text(
+            85, 205,
+            text="E",
+            font=("Segoe UI", 16, "bold"),
+            fill=GREY
+        )
 
+        self.canvas.create_text(
+            415, 205,
+            text="F",
+            font=("Segoe UI", 16, "bold"),
+            fill=GREY
+        )
 
-# ==========================================
-# INFORMATION PANEL
-# ==========================================
+    # ======================================
+    # UPDATE FUEL
+    # ======================================
 
-info = tk.Frame(root, bg=PANEL)
-info.pack(fill="x", padx=45, pady=10)
+    def update_fuel(self, value):
 
-# Miles remaining
-miles_label = tk.Label(
-    info,
-    text="315",
-    font=("Segoe UI", 32, "bold"),
-    fg=CYAN,
-    bg=PANEL
-)
-miles_label.grid(row=0, column=0, pady=(15, 0), padx=45)
+        self.fuel = float(value)
 
-tk.Label(
-    info,
-    text="MILES TO EMPTY",
-    font=("Segoe UI", 9, "bold"),
-    fg=GREY,
-    bg=PANEL
-).grid(row=1, column=0, pady=(0, 15))
+        gallons = TANK_SIZE * self.fuel / 100
+        miles = gallons * MPG
 
-# Gallons remaining
-gallons_label = tk.Label(
-    info,
-    text="11.25 GAL",
-    font=("Segoe UI", 20, "bold"),
-    fg=WHITE,
-    bg=PANEL
-)
-gallons_label.grid(row=0, column=1, pady=(15, 0), padx=35)
+        self.draw_gauge(self.fuel)
 
-tk.Label(
-    info,
-    text="FUEL IN TANK",
-    font=("Segoe UI", 9, "bold"),
-    fg=GREY,
-    bg=PANEL
-).grid(row=1, column=1, pady=(0, 15))
+        self.miles_label.config(text=str(int(miles)))
+        self.gallons_label.config(text=f"{gallons:.2f} GAL")
 
-
-# ==========================================
-# UPDATE FUEL SYSTEM
-# ==========================================
-
-def update_fuel(value):
-
-    global fuel
-
-    fuel = float(value)
-
-    # Calculate fuel information
-    gallons = TANK_SIZE * fuel / 100
-    miles = gallons * MPG
-
-    # Update gauge
-    draw_gauge(fuel)
-
-    # Update information
-    miles_label.config(text=str(int(miles)))
-    gallons_label.config(text=f"{gallons:.2f} GAL")
-
-    # Low fuel warning
-    if fuel <= 15:
-        miles_label.config(fg=RED)
-    else:
-        miles_label.config(fg=CYAN)
-
-
-# ==========================================
-# FUEL ADJUSTMENT SLIDER
-# ==========================================
-
-tk.Label(
-    root,
-    text="FUEL LEVEL ADJUSTMENT",
-    font=("Segoe UI", 9, "bold"),
-    fg=GREY,
-    bg=BG
-).pack(pady=(10, 0))
-
-slider = tk.Scale(
-    root,
-    from_=0,
-    to=100,
-    orient="horizontal",
-    command=update_fuel,
-    bg=BG,
-    fg=WHITE,
-    troughcolor=DARK,
-    activebackground=CYAN,
-    highlightthickness=0,
-    showvalue=False,
-    length=420
-)
-
-slider.set(fuel)
-slider.pack(pady=5)
-
-
-# ==========================================
-# FOOTER
-# ==========================================
-
-tk.Label(
-    root,
-    text="FUEL SYSTEM  |  ONLINE",
-    font=("Segoe UI", 8, "bold"),
-    fg=CYAN,
-    bg=BG
-).pack(pady=10)
-
-
-# ==========================================
-# START SYSTEM
-# ==========================================
-
-update_fuel(fuel)
-
-root.mainloop()
+        if self.fuel <= 15:
+            self.miles_label.config(fg=RED)
+        else:
+            self.miles_label.config(fg=CYAN)
