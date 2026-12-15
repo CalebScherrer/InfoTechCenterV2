@@ -1,12 +1,18 @@
 
 import tkinter as tk
+from tkinter import ttk
 from datetime import datetime
+
+# ==========================================
+# IMPORT VEHICLE SYSTEMS
+# ==========================================
 
 from Fuel import FuelSystem
 from Weather import WeatherSystem
+from Music import MusicSystem
 
 # ==========================================
-# VOLT DRIVE - MAIN APPLICATION
+# COLORS
 # ==========================================
 
 BG = "#080D14"
@@ -15,15 +21,19 @@ WHITE = "#FFFFFF"
 GRAY = "#8493A5"
 PANEL = "#101D2A"
 
+# ==========================================
+# MAIN WINDOW
+# ==========================================
+
 root = tk.Tk()
 root.title("VOLT DRIVE")
 root.geometry("1200x760")
-root.minsize(1050, 650)
+root.minsize(900, 650)
 root.configure(bg=BG)
 root.resizable(True, True)
 
 # ==========================================
-# FULLSCREEN
+# FULLSCREEN CONTROLS
 # ==========================================
 
 def toggle_fullscreen(event=None):
@@ -48,19 +58,80 @@ main = tk.Frame(root, bg=BG)
 main.pack(expand=True, fill="both")
 
 # ==========================================
-# WELCOME SCREEN
+# LOADING SCREEN
 # ==========================================
 
-welcome_frame = tk.Frame(main, bg=BG)
-welcome_frame.pack(expand=True, fill="both")
+loading_frame = tk.Frame(main, bg=BG)
+loading_frame.pack(expand=True, fill="both")
 
-tk.Label(
-    welcome_frame,
+brand = tk.Label(
+    loading_frame,
     text="V O L T  |  D R I V E",
     font=("Arial", 15, "bold"),
     fg=BLUE,
     bg=BG
-).pack(pady=(100, 25))
+)
+brand.pack(pady=(130, 25))
+
+loading_text = tk.Label(
+    loading_frame,
+    text="INITIALIZING SYSTEMS",
+    font=("Arial", 24, "bold"),
+    fg=WHITE,
+    bg=BG
+)
+loading_text.pack(pady=10)
+
+status = tk.Label(
+    loading_frame,
+    text="Preparing your vehicle...",
+    font=("Arial", 12),
+    fg=GRAY,
+    bg=BG
+)
+status.pack(pady=10)
+
+# Progress bar background
+bar_bg = tk.Frame(
+    loading_frame,
+    bg="#1B2938",
+    width=350,
+    height=5
+)
+bar_bg.pack(pady=25)
+bar_bg.pack_propagate(False)
+
+# Progress bar fill
+progress = tk.Frame(
+    bar_bg,
+    bg=BLUE,
+    width=0,
+    height=5
+)
+progress.pack(side="left")
+
+percentage = tk.Label(
+    loading_frame,
+    text="0%",
+    font=("Arial", 11),
+    fg=BLUE,
+    bg=BG
+)
+percentage.pack()
+
+# ==========================================
+# WELCOME SCREEN
+# ==========================================
+
+welcome_frame = tk.Frame(main, bg=BG)
+
+tk.Label(
+    welcome_frame,
+    text="V O L T  |  D R I V E",
+    font=("Arial", 13, "bold"),
+    fg=BLUE,
+    bg=BG
+).pack(pady=(65, 25))
 
 welcome = tk.Label(
     welcome_frame,
@@ -80,7 +151,10 @@ driver = tk.Label(
 )
 driver.pack(pady=5)
 
-# Date and time
+# ==========================================
+# DATE AND TIME
+# ==========================================
+
 time_label = tk.Label(
     welcome_frame,
     font=("Arial", 13),
@@ -134,6 +208,7 @@ tk.Label(
     bg=BG
 ).pack(side="right")
 
+# Divider
 tk.Frame(
     dashboard,
     bg="#263546",
@@ -141,48 +216,74 @@ tk.Frame(
 ).pack(fill="x", padx=20)
 
 # ==========================================
-# FUEL AND WEATHER CONTAINER
+# VEHICLE SYSTEM TABS
 # ==========================================
 
-systems_frame = tk.Frame(
-    dashboard,
-    bg=BG
+style = ttk.Style()
+
+style.theme_use("default")
+
+style.configure(
+    "TNotebook",
+    background=BG,
+    borderwidth=0
 )
-systems_frame.pack(
+
+style.configure(
+    "TNotebook.Tab",
+    background="#101D2A",
+    foreground=GRAY,
+    padding=[25, 12],
+    font=("Arial", 11, "bold")
+)
+
+style.map(
+    "TNotebook.Tab",
+    background=[("selected", BLUE)],
+    foreground=[("selected", BG)]
+)
+
+# Notebook container
+systems_notebook = ttk.Notebook(dashboard)
+
+systems_notebook.pack(
     expand=True,
     fill="both",
-    padx=10,
-    pady=10
-)
-
-systems_frame.grid_columnconfigure(0, weight=1)
-systems_frame.grid_columnconfigure(1, weight=1)
-systems_frame.grid_rowconfigure(0, weight=1)
-
-# ==========================================
-# LOAD FUEL SYSTEM
-# ==========================================
-
-fuel_system = FuelSystem(systems_frame)
-
-fuel_system.frame.grid(
-    row=0,
-    column=0,
-    sticky="nsew",
-    padx=5
+    padx=15,
+    pady=15
 )
 
 # ==========================================
-# LOAD WEATHER SYSTEM
+# LOAD FUEL
 # ==========================================
 
-weather_system = WeatherSystem(systems_frame)
+fuel_system = FuelSystem(systems_notebook)
 
-weather_system.frame.grid(
-    row=0,
-    column=1,
-    sticky="nsew",
-    padx=5
+systems_notebook.add(
+    fuel_system.frame,
+    text="FUEL"
+)
+
+# ==========================================
+# LOAD WEATHER
+# ==========================================
+
+weather_system = WeatherSystem(systems_notebook)
+
+systems_notebook.add(
+    weather_system.frame,
+    text="WEATHER"
+)
+
+# ==========================================
+# LOAD MUSIC
+# ==========================================
+
+music_system = MusicSystem(systems_notebook)
+
+systems_notebook.add(
+    music_system.frame,
+    text="MUSIC"
 )
 
 # ==========================================
@@ -192,8 +293,6 @@ weather_system.frame.grid(
 def start_drive():
 
     welcome_frame.pack_forget()
-
-    root.geometry("1200x760")
 
     dashboard.pack(
         expand=True,
@@ -217,7 +316,10 @@ start_button = tk.Button(
 )
 start_button.pack(pady=30)
 
-# Footer
+# ==========================================
+# FOOTER
+# ==========================================
+
 tk.Label(
     welcome_frame,
     text="DRIVE SMART  •  DRIVE SAFE",
@@ -227,7 +329,51 @@ tk.Label(
 ).pack(side="bottom", pady=20)
 
 # ==========================================
+# LOADING ANIMATION
+# ==========================================
+
+current_progress = 0
+
+def load():
+
+    global current_progress
+
+    if current_progress <= 100:
+
+        width = int(350 * current_progress / 100)
+
+        progress.config(width=width)
+        percentage.config(text=f"{current_progress}%")
+
+        if current_progress < 30:
+            status.config(text="Checking vehicle systems...")
+
+        elif current_progress < 65:
+            status.config(text="Initializing dashboard...")
+
+        elif current_progress < 90:
+            status.config(text="Preparing your experience...")
+
+        else:
+            status.config(text="Ready to go!")
+
+        current_progress += 2
+
+        root.after(40, load)
+
+    else:
+
+        loading_frame.pack_forget()
+
+        welcome_frame.pack(
+            expand=True,
+            fill="both"
+        )
+
+# ==========================================
 # START APPLICATION
 # ==========================================
+
+root.after(500, load)
 
 root.mainloop()
